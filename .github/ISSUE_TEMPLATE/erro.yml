@@ -1,0 +1,27 @@
+name: Erro
+description: O programa travou, mostrou um erro ou fez algo inesperado
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Esta página é pública.** Tire nomes de usuário e de pastas pessoais antes de enviar textos e imagens. Falha de segurança: use a aba Security, não esta página."
+  - type: input
+    id: versao
+    attributes: { label: Versão, description: "No cartão \"Sobre\", na tela inicial", placeholder: 0.1.0-beta.1 }
+    validations: { required: true }
+  - type: textarea
+    id: passos
+    attributes: { label: O que você fez e o que aconteceu, description: "Passo a passo. Se apareceu uma faixa vermelha, copie o texto dela." }
+    validations: { required: true }
+  - type: textarea
+    id: esperado
+    attributes: { label: O que você esperava }
+  - type: dropdown
+    id: instalacao
+    attributes:
+      label: Como o programa está instalado
+      options: [Pelo instalador, Compilado por mim]
+    validations: { required: true }
+  - type: input
+    id: ambiente
+    attributes: { label: Windows e unidade, placeholder: "Windows 11; HD em D:, NTFS" }

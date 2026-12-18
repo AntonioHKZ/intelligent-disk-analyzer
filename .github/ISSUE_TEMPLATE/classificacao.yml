@@ -1,0 +1,26 @@
+name: Classificação errada
+description: Uma pasta foi identificada como a coisa errada, ou um alerta não faz sentido
+labels: [classificação]
+body:
+  - type: markdown
+    attributes:
+      value: "**Esta página é pública.** Troque nomes pessoais por algo genérico, por exemplo `C:\\Users\\EU\\...`."
+  - type: input
+    id: versao
+    attributes: { label: Versão, placeholder: 0.1.0-beta.1 }
+    validations: { required: true }
+  - type: input
+    id: caminho
+    attributes: { label: Pasta ou arquivo, placeholder: "D:\\Games\\NomeDoJogo" }
+    validations: { required: true }
+  - type: input
+    id: disse
+    attributes: { label: O que o programa disse, placeholder: "Cache, Revisar" }
+    validations: { required: true }
+  - type: input
+    id: correto
+    attributes: { label: O que é de verdade, placeholder: "Jogo da Ubisoft" }
+    validations: { required: true }
+  - type: textarea
+    id: porque
+    attributes: { label: "O texto de \"Por quê?\"", description: "Selecione o item no Explorador e aperte P" }

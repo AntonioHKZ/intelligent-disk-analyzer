@@ -1,0 +1,29 @@
+[package]
+name = "ida-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+ida-core = { path = "../ida-core" }
+ida-index.workspace = true
+ida-classify.workspace = true
+ida-identify.workspace = true
+ida-store.workspace = true
+ida-rules.workspace = true
+ida-exec.workspace = true
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2", features = [] }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[features]
+default = ["custom-protocol"]
+# Usa a interface embutida (app/dist) em vez do servidor de desenvolvimento.
+custom-protocol = ["tauri/custom-protocol"]
+
+[lints]
+workspace = true

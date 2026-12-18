@@ -1,0 +1,21 @@
+[package]
+name = "ida-exec"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# O executor (ADR 0003 e 0015): o único crate, além do ida-store, que altera o
+# disco, e só pelo src/guarded.rs. Sem dependências do resto do app: confere
+# tudo de novo com o próprio código.
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+# Só os testes: desconectar um disco virtual no meio de uma cópia.
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { workspace = true, features = ["Win32_Storage_Vhd"] }
+
+[lints]
+workspace = true

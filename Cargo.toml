@@ -1,0 +1,66 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/ida-index",
+    "crates/ida-ntfs",
+    "crates/ida-scan",
+    "crates/ida-bench",
+    "crates/ida-policy",
+    "crates/ida-store",
+    "crates/ida-broker",
+    "crates/ida-classify",
+    "crates/ida-identify",
+    "crates/ida-rules",
+    "crates/ida-core",
+    "crates/ida-exec",
+    "crates/ida-app",
+]
+
+[workspace.package]
+version = "0.1.0-beta.1"
+edition = "2021"
+rust-version = "1.80"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+ida-index = { path = "crates/ida-index" }
+ida-ntfs = { path = "crates/ida-ntfs" }
+ida-scan = { path = "crates/ida-scan" }
+ida-store = { path = "crates/ida-store" }
+ida-broker = { path = "crates/ida-broker" }
+ida-identify = { path = "crates/ida-identify" }
+ida-classify = { path = "crates/ida-classify" }
+# Fase 3 (ADR 0013), aprovadas em 12/12/2026; entram aqui quando o primeiro
+# crate as usar (o Cargo avisa sobre dependência de workspace sem uso):
+serde_json = "1" # E3: manifestos da Epic
+toml = "1" # E6: pacotes de regras
+ida-rules = { path = "crates/ida-rules" }
+ida-exec = { path = "crates/ida-exec" }
+# serde = { version = "1", features = ["derive"] }  # E3: manifestos
+ed25519-dalek = "~2.1" # E6: assinatura das regras (2.2 exige Rust 1.81; o projeto declara 1.80)
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Networking_WinHttp",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_Ioctl",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+] }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[profile.release]
+debug = "line-tables-only"
+lto = "thin"
+codegen-units = 1

@@ -1,0 +1,104 @@
+# Alvos de fuzzing (cargo-fuzz): ida-ntfs, índice, auxiliar e provedores. Fora do workspace principal:
+# exige o toolchain nightly e o libFuzzer.
+#   cargo install cargo-fuzz
+#   cargo +nightly fuzz run registro -- -max_total_time=300
+[package]
+name = "ida-ntfs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+ida-ntfs = { path = "../crates/ida-ntfs", features = ["testutil"] }
+ida-index = { path = "../crates/ida-index" }
+ida-store = { path = "../crates/ida-store" }
+ida-broker = { path = "../crates/ida-broker" }
+ida-identify = { path = "../crates/ida-identify" }
+ida-rules = { path = "../crates/ida-rules" }
+ida-exec = { path = "../crates/ida-exec" }
+ida-classify = { path = "../crates/ida-classify" }
+
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "registro"
+path = "fuzz_targets/registro.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "registro_mutado"
+path = "fuzz_targets/registro_mutado.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "runlist"
+path = "fuzz_targets/runlist.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "layout_mft"
+path = "fuzz_targets/layout_mft.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "snapshot"
+path = "fuzz_targets/snapshot.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "protocolo"
+path = "fuzz_targets/protocolo.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "usn"
+path = "fuzz_targets/usn.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "vdf"
+path = "fuzz_targets/vdf.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "launchers"
+path = "fuzz_targets/launchers.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "regras"
+path = "fuzz_targets/regras.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "executor"
+path = "fuzz_targets/executor.rs"
+test = false
+doc = false
+bench = false

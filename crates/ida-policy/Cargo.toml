@@ -1,0 +1,11 @@
+[package]
+name = "ida-policy"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Verificações de política do build (ex.: somente leitura por construção)."
+
+[lints]
+workspace = true

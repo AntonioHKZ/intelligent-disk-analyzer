@@ -1,0 +1,18 @@
+[package]
+name = "ida-broker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+ida-index.workspace = true
+ida-ntfs.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+ida-scan.workspace = true
+windows-sys.workspace = true
+
+[lints]
+workspace = true

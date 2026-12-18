@@ -1,0 +1,381 @@
+# Pacote de regras embutido no executável (ADR 0005 e 0013).
+# Regras só acrescentam explicação ou proteção; "pode-mover" não é aceito.
+formato = 1
+versao = 1
+nome = "regras embutidas"
+data = "2026-12-13"
+
+# ------------------------------------------------ Grande, mas esperado
+
+[[regra]]
+id = "windows-winsxs"
+onde = "sistema"
+caminho = 'Windows\WinSxS'
+categoria = "sistema"
+seguranca = "protegido"
+texto = "Repositório de componentes do Windows (atualizações e recursos). Não apague à mão: a Limpeza de Disco remove o que sobra"
+esperado = "5 a 15 GB"
+
+[[regra]]
+id = "windows-installer"
+onde = "sistema"
+caminho = 'Windows\Installer'
+categoria = "sistema"
+seguranca = "protegido"
+texto = "Cópias dos instaladores (MSI) usadas para reparar e desinstalar programas. Apagar à mão quebra desinstalações"
+esperado = "1 a 10 GB"
+
+[[regra]]
+id = "windows-driverstore"
+onde = "sistema"
+caminho = 'Windows\System32\DriverStore'
+categoria = "sistema"
+seguranca = "protegido"
+texto = "Repositório de drivers do Windows"
+esperado = "1 a 6 GB"
+
+[[regra]]
+id = "windows-softwaredistribution"
+onde = "sistema"
+caminho = 'Windows\SoftwareDistribution'
+categoria = "cache"
+seguranca = "protegido"
+texto = "Atualizações do Windows baixadas. A Limpeza de Disco remove as já instaladas"
+esperado = "até alguns GB"
+
+[[regra]]
+id = "windows-temp"
+onde = "sistema"
+caminho = 'Windows\Temp'
+categoria = "cache"
+seguranca = "protegido"
+texto = "Arquivos temporários do Windows. A Limpeza de Disco remove os antigos"
+
+[[regra]]
+id = "programdata-package-cache"
+onde = "sistema"
+caminho = 'ProgramData\Package Cache'
+categoria = "componente"
+seguranca = "nao-modificar"
+texto = "Cópias dos instaladores usadas para reparar e desinstalar programas (Visual Studio, redistribuíveis...)"
+esperado = "1 a 20 GB"
+
+[[regra]]
+id = "programdata-wer"
+onde = "sistema"
+caminho = 'ProgramData\Microsoft\Windows\WER'
+categoria = "cache"
+seguranca = "protegido"
+texto = "Relatórios de erros do Windows. A Limpeza de Disco remove os antigos"
+
+# ------------------------------------------------ Runtimes e SDKs
+
+[[regra]]
+id = "runtime-dotnet"
+onde = "sistema"
+caminho = 'Program Files\dotnet'
+categoria = "componente"
+seguranca = "nao-modificar"
+texto = ".NET (usado por outros programas)"
+
+[[regra]]
+id = "runtime-dotnet-32"
+onde = "sistema"
+caminho = 'Program Files (x86)\dotnet'
+categoria = "componente"
+seguranca = "nao-modificar"
+texto = ".NET de 32 bits (usado por outros programas)"
+
+[[regra]]
+id = "runtime-dotnet-framework"
+onde = "sistema"
+caminho = 'Program Files (x86)\Microsoft.NET'
+categoria = "componente"
+seguranca = "nao-modificar"
+texto = ".NET Framework (usado por outros programas)"
+
+[[regra]]
+id = "sdk-windows-kits"
+onde = "sistema"
+caminho = 'Program Files (x86)\Windows Kits'
+categoria = "desenvolvimento"
+seguranca = "nao-modificar"
+texto = "Kit de desenvolvimento do Windows (SDK)"
+
+[[regra]]
+id = "sdk-microsoft-sdks"
+onde = "sistema"
+caminho = 'Program Files (x86)\Microsoft SDKs'
+categoria = "desenvolvimento"
+seguranca = "nao-modificar"
+texto = "Kits de desenvolvimento da Microsoft"
+
+[[regra]]
+id = "sdk-msbuild"
+onde = "sistema"
+caminho = 'Program Files\MSBuild'
+categoria = "desenvolvimento"
+seguranca = "nao-modificar"
+texto = "Ferramenta de compilação da Microsoft"
+
+[[regra]]
+id = "sdk-msbuild-32"
+onde = "sistema"
+caminho = 'Program Files (x86)\MSBuild'
+categoria = "desenvolvimento"
+seguranca = "nao-modificar"
+texto = "Ferramenta de compilação da Microsoft"
+
+[[regra]]
+id = "sdk-application-verifier"
+onde = "sistema"
+caminho = 'Program Files\Application Verifier'
+categoria = "desenvolvimento"
+seguranca = "nao-modificar"
+texto = "Ferramenta de testes de programas da Microsoft"
+
+[[regra]]
+id = "sdk-application-verifier-32"
+onde = "sistema"
+caminho = 'Program Files (x86)\Application Verifier'
+categoria = "desenvolvimento"
+seguranca = "nao-modificar"
+texto = "Ferramenta de testes de programas da Microsoft"
+
+# ------------------------------------------------ Desenvolvimento: projetos
+
+[[regra]]
+id = "dev-node-modules"
+fora_de = ["AppData", "Program Files", "Program Files (x86)", "resources", ".vscode", ".cursor", "ProgramData"]
+onde = "nome"
+nome = "node_modules"
+irmao = "package.json"
+categoria = "desenvolvimento"
+seguranca = "revisar"
+texto = "Dependências de um projeto JavaScript (npm, pnpm, yarn)"
+recriavel = true
+
+[[regra]]
+id = "dev-rust-target"
+fora_de = ["AppData", "Program Files", "Program Files (x86)", "resources", ".vscode", ".cursor", "ProgramData"]
+onde = "nome"
+nome = "target"
+irmao = "Cargo.toml"
+categoria = "desenvolvimento"
+seguranca = "revisar"
+texto = "Compilação de um projeto Rust (cargo)"
+recriavel = true
+
+[[regra]]
+id = "dev-python-venv"
+fora_de = ["AppData", "Program Files", "Program Files (x86)", "resources", ".vscode", ".cursor", "ProgramData"]
+onde = "nome"
+nome = ".venv"
+contem = "pyvenv.cfg"
+categoria = "desenvolvimento"
+seguranca = "revisar"
+texto = "Ambiente virtual de um projeto Python"
+recriavel = true
+
+[[regra]]
+id = "dev-python-venv-2"
+fora_de = ["AppData", "Program Files", "Program Files (x86)", "resources", ".vscode", ".cursor", "ProgramData"]
+onde = "nome"
+nome = "venv"
+contem = "pyvenv.cfg"
+categoria = "desenvolvimento"
+seguranca = "revisar"
+texto = "Ambiente virtual de um projeto Python"
+recriavel = true
+
+# ------------------------------------------------ Desenvolvimento: caches do usuário
+
+[[regra]]
+id = "cache-npm"
+onde = "perfil"
+caminho = 'AppData\Local\npm-cache'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Cache do npm"
+recriavel = true
+
+[[regra]]
+id = "cache-pnpm"
+onde = "perfil"
+caminho = 'AppData\Local\pnpm\store'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Depósito do pnpm (pacotes compartilhados entre projetos)"
+recriavel = true
+
+[[regra]]
+id = "cache-yarn"
+onde = "perfil"
+caminho = 'AppData\Local\Yarn\Cache'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Cache do Yarn"
+recriavel = true
+
+[[regra]]
+id = "cache-pip"
+onde = "perfil"
+caminho = 'AppData\Local\pip\Cache'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Cache do pip (Python)"
+recriavel = true
+
+[[regra]]
+id = "cache-nuget"
+onde = "perfil"
+caminho = '.nuget\packages'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Pacotes NuGet (.NET)"
+recriavel = true
+
+[[regra]]
+id = "cache-nuget-http"
+onde = "perfil"
+caminho = 'AppData\Local\NuGet\v3-cache'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Cache de downloads do NuGet"
+recriavel = true
+
+[[regra]]
+id = "cache-gradle"
+onde = "perfil"
+caminho = '.gradle\caches'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Cache do Gradle"
+recriavel = true
+
+[[regra]]
+id = "cache-maven"
+onde = "perfil"
+caminho = '.m2\repository'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Repositório local do Maven"
+recriavel = true
+
+[[regra]]
+id = "cache-cargo"
+onde = "perfil"
+caminho = '.cargo\registry'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Crates baixados pelo cargo (Rust)"
+recriavel = true
+
+[[regra]]
+id = "dev-rustup"
+onde = "perfil"
+caminho = '.rustup\toolchains'
+categoria = "desenvolvimento"
+seguranca = "revisar"
+texto = "Ferramentas do Rust instaladas pelo rustup"
+recriavel = true
+
+[[regra]]
+id = "dev-docker-wsl"
+onde = "perfil"
+caminho = 'AppData\Local\Docker\wsl'
+categoria = "desenvolvimento"
+seguranca = "nao-modificar"
+texto = "Discos do Docker Desktop (WSL). Apagar perde imagens, contêineres e volumes"
+esperado = "5 a 60 GB"
+
+[[regra]]
+id = "dev-android-sdk"
+onde = "perfil"
+caminho = 'AppData\Local\Android\Sdk'
+categoria = "desenvolvimento"
+seguranca = "nao-modificar"
+texto = "SDK do Android"
+esperado = "5 a 30 GB"
+
+[[regra]]
+id = "dev-android-avd"
+onde = "perfil"
+caminho = '.android\avd'
+categoria = "desenvolvimento"
+seguranca = "revisar"
+texto = "Emuladores do Android (aparelhos virtuais)"
+esperado = "2 a 10 GB por emulador"
+
+# ------------------------------------------------ Caches do usuário
+
+[[regra]]
+id = "cache-temp-usuario"
+onde = "perfil"
+caminho = 'AppData\Local\Temp'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Arquivos temporários do seu usuário. A Limpeza de Disco remove os antigos"
+
+[[regra]]
+id = "cache-inetcache"
+onde = "perfil"
+caminho = 'AppData\Local\Microsoft\Windows\INetCache'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Cache de internet do Windows"
+recriavel = true
+
+[[regra]]
+id = "cache-d3d"
+onde = "perfil"
+caminho = 'AppData\Local\D3DSCache'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Cache de shaders do Direct3D"
+recriavel = true
+
+[[regra]]
+id = "cache-nvidia-dx"
+onde = "perfil"
+caminho = 'AppData\Local\NVIDIA\DXCache'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Cache de shaders da NVIDIA (DirectX)"
+recriavel = true
+
+[[regra]]
+id = "cache-nvidia-gl"
+onde = "perfil"
+caminho = 'AppData\Local\NVIDIA\GLCache'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Cache de shaders da NVIDIA (OpenGL)"
+recriavel = true
+
+[[regra]]
+id = "cache-chrome"
+onde = "perfil"
+caminho = 'AppData\Local\Google\Chrome\User Data\Default\Cache'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Cache do Google Chrome"
+recriavel = true
+
+[[regra]]
+id = "cache-edge"
+onde = "perfil"
+caminho = 'AppData\Local\Microsoft\Edge\User Data\Default\Cache'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Cache do Microsoft Edge"
+recriavel = true
+
+[[regra]]
+id = "cache-brave"
+onde = "perfil"
+caminho = 'AppData\Local\BraveSoftware\Brave-Browser\User Data\Default\Cache'
+categoria = "cache"
+seguranca = "revisar"
+texto = "Cache do Brave"
+recriavel = true

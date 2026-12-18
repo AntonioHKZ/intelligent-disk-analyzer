@@ -1,0 +1,159 @@
+name: ci
+on:
+  push:
+  pull_request:
+  # Fuzzing contínuo: uma vez por semana (domingo, 06:17 UTC).
+  schedule:
+    - cron: "17 6 * * 0"
+  # Medições longas, instalador e fuzzing também sob demanda.
+  workflow_dispatch:
+    inputs:
+      so_fuzz:
+        description: "Só o fuzzing (sem medições nem corpus no Windows)"
+        type: boolean
+        default: false
+      so_instalador:
+        description: "Só o instalador (sem fuzzing nem medições)"
+        type: boolean
+        default: false
+
+jobs:
+  test:
+    if: github.event_name != 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    # Os testes do executor (Fase 5) movem arquivos para a Lixeira de verdade;
+    # se o Windows do runner mostrar algum aviso, o job não fica preso.
+    timeout-minutes: 30
+    env:
+      # Runners Windows do GitHub rodam como administrador: valida a leitura da MFT.
+      IDA_MFT_TEST: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      # A interface (app/) é embutida no ida-app: precisa estar compilada antes (só Windows).
+      - uses: actions/setup-node@v5
+        if: runner.os == 'Windows'
+        with:
+          node-version: 22
+      - name: Interface (npm, sem scripts de instalação)
+        if: runner.os == 'Windows'
+        working-directory: app
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm run check
+          npm run build
+      - run: cargo fmt --all --check
+      # O ida-app (Tauri) é só para Windows; no Linux exigiria WebKitGTK.
+      - name: Clippy
+        shell: bash
+        run: cargo clippy --workspace --all-targets $([ "$RUNNER_OS" = Linux ] && echo --exclude ida-app) -- -D warnings
+      # Inclui ida-policy: falha se código de produção usar APIs de escrita (ADR 0003).
+      - name: Testes
+        shell: bash
+        run: cargo test --workspace $([ "$RUNNER_OS" = Linux ] && echo --exclude ida-app) -- --nocapture
+      - name: Cópia com o destino falhando no meio
+        if: runner.os == 'Windows'
+        run: .github\copia-falhas.ps1
+      - name: ReFS e MFT fragmentada em discos virtuais
+        if: runner.os == 'Windows'
+        run: .github\volumes.ps1
+
+  # Instalador (ADR 0017): só sob demanda (minutos de Windows contam em dobro).
+  # Gera, instala em silêncio e confere as permissões da pasta (ADR 0004).
+  instalador:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && !inputs.so_fuzz
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Interface
+        working-directory: app
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm run build
+      - run: cargo build --release -p ida-broker
+      - run: python scripts/licencas.py target/LICENCAS-TERCEIROS.txt
+      - name: Gerar o instalador (NSIS)
+        shell: pwsh
+        run: app\node_modules\.bin\tauri.cmd build --config crates/ida-app/tauri.instalador.json --bundles nsis
+      - name: Instalar e conferir (pasta padrão, permissões, junção plantada, exFAT, desinstalar)
+        shell: pwsh
+        run: ./.github/instalador.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador
+          path: target/release/bundle/nsis/*.exe
+
+  medicoes-windows:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && !inputs.so_fuzz && !inputs.so_instalador
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release -p ida-bench
+      - name: Medir C:\ (todos os backends)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force medicoes | Out-Null
+          .\target\release\ida-bench.exe C:\ --backend all --top 8
+          .\target\release\ida-bench.exe C:\ --backend all --json > medicoes\runner-c.jsonl
+      - name: Corpus NTFS, exFAT e ReFS em disco virtual
+        shell: pwsh
+        run: |
+          $falhas = @()
+          foreach ($fs in 'NTFS', 'exFAT', 'ReFS') {
+            $vhd = Join-Path $env:RUNNER_TEMP "ida-$fs.vhdx"
+            $root = @(.\scripts\corpus\New-IdaTestCorpus.ps1 -Path $vhd -FileSystem $fs)[-1]
+            Write-Host "=== corpus $fs em $root ==="
+            .\target\release\ida-bench.exe $root --backend all --top 20
+            .\target\release\ida-bench.exe $root --backend all --json > "medicoes\corpus-$fs.jsonl"
+            Copy-Item (Join-Path $root 'expected.json') "medicoes\corpus-$fs-expected.json"
+            # Confere cada cenário contra o expected.json em todos os backends.
+            $env:IDA_CORPUS = $root
+            cargo test -p ida-scan --test corpus -- --nocapture 2>&1 | Tee-Object "medicoes\corpus-$fs-teste.txt"
+            if ($LASTEXITCODE -ne 0) { $falhas += $fs }
+            .\scripts\corpus\Remove-IdaTestCorpus.ps1 -Path $vhd -Confirm:$false
+          }
+          if ($falhas) { throw "corpus com divergências: $($falhas -join ', ')" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medicoes-windows
+          path: medicoes/
+
+  fuzz:
+    # Agendado ou sob demanda: 3 minutos por alvo, falhas viram artefatos.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.so_instalador)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        alvo: [registro, registro_mutado, runlist, layout_mft, snapshot, protocolo, usn, vdf, launchers, regras, executor]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@nightly
+      # Binário pronto do cargo-fuzz: compilar a ferramenta custaria minutos a cada execução.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-fuzz
+      - name: Fuzzing de ${{ matrix.alvo }}
+        working-directory: fuzz
+        # Alvo explícito: o cargo-fuzz pré-compilado é de musl e, sem isto,
+        # compila para musl (libc estática, incompatível com o sanitizador).
+        run: cargo +nightly fuzz run --target x86_64-unknown-linux-gnu ${{ matrix.alvo }} -- -max_total_time=180
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: fuzz-${{ matrix.alvo }}
+          path: fuzz/artifacts/

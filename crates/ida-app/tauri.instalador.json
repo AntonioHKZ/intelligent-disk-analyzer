@@ -1,0 +1,10 @@
+{
+  "bundle": {
+    "resources": {
+      "../../target/release/ida-broker.exe": "ida-broker.exe",
+      "../../target/LICENCAS-TERCEIROS.txt": "LICENCAS-TERCEIROS.txt",
+      "../../LICENSE-MIT": "LICENSE-MIT.txt",
+      "../../LICENSE-APACHE": "LICENSE-APACHE.txt"
+    }
+  }
+}

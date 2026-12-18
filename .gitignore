@@ -1,0 +1,8 @@
+/target
+*.vhdx
+*.log
+# Gerado pelo tauri-build a cada compilação
+/crates/ida-app/gen/
+
+# Chaves privadas (regras, updater) nunca entram no repositório (ADR 0005 e 0008).
+*.chave

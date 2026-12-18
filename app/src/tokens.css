@@ -1,0 +1,118 @@
+/* Intelligent Disk Analyzer — tokens de design v0 (ADR 0009).
+   Tema escuro "Nébula" é o padrão; o claro deriva da "Cartografia".
+   Regra: o violeta é só da marca. Categorias e segurança têm paletas próprias. */
+
+:root {
+  /* Superfícies */
+  --ida-bg: #0f1015;
+  --ida-surface: #191a21;
+  --ida-surface-raised: #1f2028;
+  --ida-rail: #14151b;
+  --ida-line: #23252d;
+  --ida-text: #f1f1f5;
+  --ida-text-muted: #8d8f9c;
+
+  /* Marca e navegação */
+  --ida-brand: #8a4dff;
+  --ida-brand-deep: #3d1597;
+  --ida-brand-gradient: linear-gradient(155deg, #8a4dff 0%, #5a24d0 55%, #3d1597 100%);
+  --ida-nav-active: #34d1bf;
+  --ida-nav-active-bg: rgba(52, 209, 191, 0.12);
+
+  /* Categorias (treemap, gráficos) */
+  --ida-cat-games: #ff7a59;
+  --ida-cat-personal: #2ec4b6;
+  --ida-cat-windows: #7d96ff;
+  --ida-cat-apps: #f5b83d;
+  --ida-cat-dev: #8bd98f;
+  --ida-cat-cache: #f27ab8;
+  --ida-cat-unknown: #a3a8b4;
+
+  /* Segurança: sempre com ícone e texto, nunca só cor */
+  --ida-safe-remove: #22c55e;   /* círculo com check */
+  --ida-safe-move: #38bdf8;     /* seta com barra */
+  --ida-safe-attention: #f59e0b;/* triângulo */
+  --ida-safe-avoid: #f43f5e;    /* círculo cortado */
+  --ida-safe-essential: #94a3b8;/* escudo com cadeado: protegido, não perigo */
+  --ida-safe-unrated: #9ca3af;  /* círculo tracejado com "?"; hachura no treemap */
+
+  /* Tipografia (fontes embutidas no instalador, licença OFL) */
+  --ida-font-ui: "Manrope", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --ida-font-dense: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --ida-font-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  --ida-text-xs: 11.5px;
+  --ida-text-sm: 13px;
+  --ida-text-md: 15px;
+  --ida-text-lg: 17px;
+  --ida-text-xl: 22px;
+  --ida-text-hero: 34px;
+  --ida-numeric: tabular-nums;
+
+  /* Forma e espaço */
+  --ida-radius-sm: 8px;
+  --ida-radius-md: 16px;
+  --ida-radius-lg: 22px;
+  --ida-radius-hero: 30px;
+  --ida-space-1: 4px;
+  --ida-space-2: 8px;
+  --ida-space-3: 12px;
+  --ida-space-4: 16px;
+  --ida-space-5: 20px;
+  --ida-space-6: 28px;
+  --ida-shadow-card: 0 14px 30px rgba(0, 0, 0, 0.35);
+
+  /* Movimento */
+  --ida-motion-fast: 150ms;
+  --ida-motion-base: 200ms;
+  --ida-motion-slow: 250ms;
+  --ida-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Categorias (ADR 0013): as 6 primeiras cores da paleta categórica validada
+     (dataviz; o violeta fica só para a marca, ADR 0009). Componente usa a cor de
+     Programa com hachura cruzada sempre visível (codificação composta). Num
+     mosaico nem todo par passa: a legenda isola, a dica diz o nome e as texturas
+     (opcionais) separam os pares que se confundem. */
+  --ida-cat-sistema: #338ced;
+  --ida-cat-programa: #e76624;
+  --ida-cat-componente: #e76624;
+  --ida-cat-jogo: #00a888;
+  --ida-cat-usuario: #d28e05;
+  --ida-cat-cache: #e24d8b;
+  --ida-cat-desenvolvimento: #0aac23;
+  --ida-cat-desconhecido: #5d6170;
+  --ida-cat-outros: #3a3d4a;
+}
+
+/* Tema claro (Cartografia) */
+:root[data-theme="light"] {
+  --ida-bg: #ffffff;
+  --ida-surface: #f3f4f6;
+  --ida-cat-sistema: #257de0;
+  --ida-cat-programa: #f47230;
+  --ida-cat-componente: #f47230;
+  --ida-cat-jogo: #00b894;
+  --ida-cat-usuario: #f2a600;
+  --ida-cat-cache: #ee7fac;
+  --ida-cat-desenvolvimento: #008a17;
+  --ida-cat-desconhecido: #b4b8c2;
+  --ida-cat-outros: #d6d9df;
+  --ida-surface-raised: #ffffff;
+  --ida-rail: #f7f8fa;
+  --ida-line: #e4e6eb;
+  --ida-text: #15171c;
+  --ida-text-muted: #5b606d;
+  --ida-brand: #2447d6;
+  --ida-nav-active: #2447d6;
+  --ida-nav-active-bg: rgba(36, 71, 214, 0.1);
+}
+
+/* Densidade Cartografia (Explorador, Diagnóstico) */
+.ida-dense {
+  font-family: var(--ida-font-dense);
+  font-size: var(--ida-text-sm);
+  --ida-radius-md: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --ida-motion-fast: 0ms; --ida-motion-base: 0ms; --ida-motion-slow: 0ms; }
+}
