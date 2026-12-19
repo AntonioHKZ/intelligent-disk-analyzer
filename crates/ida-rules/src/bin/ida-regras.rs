@@ -6,6 +6,7 @@
 //! ida-regras publica <chave>             chave pública da semente, para `sign::PUBLIC_KEY`
 //! ida-regras assinar <chave> <pacote>    valida, assina e imprime o manifesto.json
 //! ida-regras conferir <manifesto> <pacote>  confere com a chave embutida no app
+//! ida-regras app-conferir <anúncio>         confere o anúncio de versão e mostra o que ele diz
 //! ```
 //!
 //! Publicação: o pacote sobe com o nome `regras-<versao>.toml` e o manifesto
@@ -108,8 +109,19 @@ fn run(args: &[String]) -> Result<String, String> {
             eprintln!("versão {}; suba o instalador como {}", r.version, r.file_name());
             Ok(out)
         }
+        ["app-conferir", a] => {
+            let a = std::fs::read(a).map_err(|e| format!("{a}: {e}"))?;
+            let r = release::parse_announcement(&release::PUBLIC_KEY, &a)?;
+            Ok(format!(
+                "ok: versão {}, {} bytes, sha256 {}, nome {}",
+                r.version,
+                r.size,
+                sign::to_hex(&r.sha256),
+                r.file_name()
+            ))
+        }
         _ => Err(
-            "uso: ida-regras chave | publica <chave> | assinar <chave> <pacote> | conferir <manifesto> <pacote> | app-assinar <chave> <versão> <tamanho> <sha256> <arquivo de notas>"
+            "uso: ida-regras chave | publica <chave> | assinar <chave> <pacote> | conferir <manifesto> <pacote> | app-assinar <chave> <versão> <tamanho> <sha256> <arquivo de notas> | app-conferir <anúncio>"
                 .into(),
         ),
     }

@@ -17,7 +17,12 @@ cópia de segurança: sem ela, os programas já instalados não aceitam mais nen
    cargo run -q -p ida-rules --bin ida-regras -- app-assinar D:\dev\chaves\ida-app.chave 0.1.0-beta.2 $f.Length (Get-FileHash $f).Hash.ToLower() notas.txt | Out-File -Encoding utf8 atualizacao.json
    ```
    A ferramenta diz com que nome subir o instalador (`IDA-<versão>-instalador.exe`).
-4. Suba primeiro o instalador e só depois o anúncio:
+4. Confira o anúncio com a chave embutida no programa: o tamanho e o SHA-256 mostrados precisam ser os do
+   instalador.
+   ```powershell
+   cargo run -q -p ida-rules --bin ida-regras -- app-conferir atualizacao.json
+   ```
+5. Suba primeiro o instalador e só depois o anúncio:
    ```powershell
    gh release upload app IDA-<versão>-instalador.exe
    ```
