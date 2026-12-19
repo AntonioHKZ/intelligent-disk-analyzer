@@ -100,7 +100,7 @@ Todos os recursos extras aprovados estão distribuídos abaixo (marcados com ★
 - Fluxos oficiais (Steam, Xbox/Store, pastas conhecidas), guias de reinstalação
 - Cópia verificada só para jogos e apps portáteis
 
-## F7 — Distribuição  ← em andamento: falta o que depende do repositório público (assinatura, Releases, beta)
+## F7 — Distribuição  ← 0.1.0-beta.1 publicada em 18/12/2026; faltam o beta fechado e a assinatura de código
 - Plano: [`docs/plano-f7.md`](plano-f7.md) e [ADR 0017](adr/0017-distribuicao.md) (aprovado em parte)
 - Instalador NSIS com ACLs da ADR 0004, assinatura de código, atualização assinada
 - Publicação de regras assinadas; documentação; beta fechado

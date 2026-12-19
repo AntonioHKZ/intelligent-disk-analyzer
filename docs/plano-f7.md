@@ -66,12 +66,14 @@ assinada, regras publicadas, documentação e beta fechado.
 - Release `regras` com o pacote assinado (docs/publicar-regras.md); guia do usuário, privacidade e segurança;
   modelos de Issue; revisão do histórico antes de tornar o repositório público; convite ao beta fechado.
 
-## Situação em 15/12/2026
-O que não depende de decisão ou conta do usuário está pronto: E1, E2, E3, E5 (menos o teste com uma versão
-publicada) e a documentação da E6. A fase **não** está concluída: faltam a assinatura (E4), a Release `regras`, a
-primeira versão publicada e o beta, todos à espera do repositório público. Roteiro para o usuário:
-[testes-manuais.md](testes-manuais.md).
+## Situação em 18/12/2026
+- **Publicado:** repositório público (um commit inicial, assinado como `AntonioHKZ`; o histórico fica num repositório
+  privado), a versão [0.1.0-beta.1](https://github.com/AntonioHKZ/intelligent-disk-analyzer/releases/tag/v0.1.0-beta.1)
+  com o instalador gerado no CI público, e os canais `app` e `regras`, conferidos com o código do próprio programa
+  (`crates/ida-core/tests/canais.rs`).
+- **Falta para concluir a fase:** o beta fechado, a assinatura de código (E4: a SignPath só aceita projetos já
+  publicados e com alguma reputação) e o teste da atualização de ponta a ponta, que precisa de uma segunda versão.
 
 ## O que só o usuário pode fazer
-- Tornar o repositório público; inscrever o projeto na SignPath; convidar o beta.
+- Inscrever o projeto na SignPath; convidar o beta.
 - Guardar as chaves (regras, atualização) fora do computador.

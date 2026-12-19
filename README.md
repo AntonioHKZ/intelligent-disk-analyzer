@@ -4,8 +4,11 @@ Analisador de armazenamento para Windows que entende **o que** ocupa o disco (jo
 Windows, arquivos pessoais), classifica cada item por segurança e orienta o que pode ser removido,
 movido ou mantido. Gratuito e de código aberto. A análise é local; nenhum arquivo pessoal sai do computador.
 
-> Estado: **0.1.0-beta.1**, em preparação para o beta fechado. Analisa, identifica e diagnostica; com a opção
-> ligada por você, move para a Lixeira, limpa e copia jogos entre unidades. Ainda sem assinatura de código.
+> Estado: **0.1.0-beta.1**, beta público. Analisa, identifica e diagnostica; com a opção ligada por você, move
+> para a Lixeira, limpa e copia jogos entre unidades. Ainda sem assinatura de código: o Windows mostra "editor
+> desconhecido".
+>
+> **[Baixar o instalador](https://github.com/AntonioHKZ/intelligent-disk-analyzer/releases/tag/v0.1.0-beta.1)**
 
 [Guia do usuário](docs/guia.md) · [Privacidade](docs/privacidade.md) · [Segurança](SECURITY.md)
 

@@ -5,7 +5,7 @@ O programa tem duas coisas que podem ser atualizadas, de jeitos diferentes:
 | O quê | Situação | Com que frequência |
 |---|---|---|
 | **Regras de identificação** (que pasta é cache, o que é "grande, mas esperado"...) | Pronto (Fase 3, etapa 6) | Quando houver regras novas, sem trocar o programa |
-| **O próprio programa** | Implementado na Fase 7 (ADR 0017); falta publicar a primeira versão | A cada versão nova do programa |
+| **O próprio programa** | Pronto (Fase 7, ADR 0017); canal publicado em 18/12/2026 | A cada versão nova do programa |
 
 ---
 
@@ -34,7 +34,8 @@ não conhecia.
    programa protege por conta própria (como a pasta do Windows): ele só pode acrescentar explicações e
    proteções.
 
-Até a primeira publicação, a busca responde "nada publicado ainda".
+Desde 18/12/2026 os canais estão publicados (Releases `regras` e `app`); a versão 1 das regras é a mesma que vem no
+programa.
 O programa continua usando o dicionário que veio dentro dele.
 
 ### O programa

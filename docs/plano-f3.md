@@ -81,7 +81,7 @@ Precisão medida **separada** da dos launchers.
   manifesto que só aponta para `regras-<versão>.toml` ao lado dele; versão só cresce; 3 versões guardadas,
   com escolha da versão em uso (reverter) e busca automática que pode ser desligada. Download por WinHTTP
   (sem dependência nova), só `GET`, sem cookies. Publicação em `docs/publicar-regras.md`. O canal só funciona
-  quando o repositório (ou um espelho público) estiver aberto: hoje responde 404.
+  quando o repositório estiver aberto (publicado em 18/12/2026).
 - ★ **"Grande, mas esperado"**: `WinSxS`, `Windows\Installer`, `Package Cache`, `DriverStore`, paginação e
   hibernação, com explicação e faixa típica de tamanho.
 - ★ **Módulo de desenvolvimento**: `node_modules`, `target` (Rust), `.gradle`, caches de npm, pip, NuGet, Maven,

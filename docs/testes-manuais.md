@@ -20,7 +20,7 @@ instalada começa sem análises: os dados da cópia compilada ficam em `target\r
 - [ ] (Opcional, demora minutos, não tem volta) Plano → "Limpar com o DISM".
 
 **Versão nova**
-- [ ] Sobre → "Procurar versão nova": diz que não há nada publicado (404), até a primeira versão ser publicada.
+- [ ] Sobre → "Procurar versão nova": diz "em dia".
 - [ ] Desligar "Procurar versão nova do programa uma vez por dia", fechar e abrir: continua desligado.
 - [ ] Rodar o mesmo instalador de novo por cima: mesma pasta sugerida, e as análises continuam lá.
 
@@ -40,8 +40,7 @@ instalada começa sem análises: os dados da cópia compilada ficam em `target\r
 - [ ] Aplicativos: a lista faz sentido (nada importante faltando, nada estranho).
 - [ ] Explorador: o mapa colorido por categoria; clicar numa categoria da legenda a destaca; "Texturas".
 - [ ] Busca com o filtro "Categoria".
-- [ ] Tela inicial → Regras de identificação → "Procurar agora": deve dizer "nada publicado nesse endereço
-      ainda (404)" até as regras serem publicadas.
+- [ ] Tela inicial → Regras de identificação → "Procurar agora": deve dizer que está em dia.
 
 ## Diagnóstico (Fase 4)
 - [ ] Painel: "Para onde foi o espaço" por categoria e "O que chama atenção".
