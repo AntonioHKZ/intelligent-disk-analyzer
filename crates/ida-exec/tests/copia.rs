@@ -193,3 +193,80 @@ fn tampered_installer_never_reaches_the_admin_prompt() {
     std::fs::remove_file(&f).unwrap();
     assert!(ida_exec::start_installer(f.to_str().unwrap(), &[0; 32]).is_err());
 }
+
+/// Datas e atributos vão junto, inclusive os das pastas.
+#[test]
+fn dates_and_attributes_are_kept() {
+    use std::os::windows::fs::{FileTimesExt, MetadataExt, OpenOptionsExt};
+    let Some(base) = destino_base("datas") else {
+        return;
+    };
+    let src = origem("datas");
+    let quando = |dias: u64| {
+        std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_500_000_000 + dias * 86_400)
+    };
+    let datar = |p: &Path, dias: u64| {
+        std::fs::OpenOptions::new()
+            .access_mode(0x100) // FILE_WRITE_ATTRIBUTES
+            .custom_flags(0x0200_0000) // FILE_FLAG_BACKUP_SEMANTICS (pastas)
+            .open(p)
+            .unwrap()
+            .set_times(
+                std::fs::FileTimes::new()
+                    .set_created(quando(dias))
+                    .set_modified(quando(dias + 1)),
+            )
+            .unwrap();
+    };
+    let itens = [
+        "sub\\fundo\\vazio.txt",
+        "sub\\fundo",
+        "sub\\dados.pak",
+        "sub",
+        "jogo.exe",
+        "",
+    ];
+    for (i, f) in itens.iter().enumerate() {
+        datar(&src.join(f), i as u64 * 10);
+    }
+    let atributos = |p: &Path, a: &[&str]| {
+        assert!(std::process::Command::new("attrib")
+            .args(a)
+            .arg(p)
+            .status()
+            .unwrap()
+            .success())
+    };
+    atributos(&src.join("jogo.exe"), &["+R"]);
+    atributos(&src.join("sub\\dados.pak"), &["+H", "+S", "-A"]);
+    atributos(&src.join("sub\\fundo"), &["+H"]);
+
+    let e = identity(&s(&src), total()).unwrap();
+    let p = CopyProgress::default();
+    let dest = base.join("jogo");
+    copy_verified(&s(&src), &s(&dest), &e, &AtomicBool::new(false), &p).unwrap();
+    const MANTIDOS: u32 = 0x1 | 0x2 | 0x4 | 0x20 | 0x10; // R, H, S, A e pasta
+    for f in itens {
+        let (a, b) = (
+            std::fs::metadata(src.join(f)).unwrap(),
+            std::fs::metadata(dest.join(f)).unwrap(),
+        );
+        assert_eq!(a.creation_time(), b.creation_time(), "criação: {f}");
+        assert_eq!(a.last_write_time(), b.last_write_time(), "modificação: {f}");
+        assert_eq!(
+            a.file_attributes() & MANTIDOS,
+            b.file_attributes() & MANTIDOS,
+            "atributos: {f}"
+        );
+    }
+    assert!(std::fs::metadata(dest.join("jogo.exe"))
+        .unwrap()
+        .permissions()
+        .readonly());
+
+    for r in [&src, &dest] {
+        atributos(&r.join("jogo.exe"), &["-R"]);
+        std::fs::remove_dir_all(r).unwrap();
+    }
+    std::fs::remove_dir_all(&base).ok();
+}

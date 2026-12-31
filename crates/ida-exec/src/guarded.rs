@@ -462,8 +462,18 @@ fn lock_parents(path: &str) -> Result<Vec<H>, Skip> {
 const CLOUD: u32 =
     FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS | FILE_ATTRIBUTE_RECALL_ON_OPEN;
 
-/// O que existe dentro da origem: (caminho relativo, pasta?, tamanho, data de modificação).
-fn listar(raiz: &str) -> Result<Vec<(String, bool, u64, u64)>, Skip> {
+/// Um item da origem: caminho relativo a ela e o que a cópia precisa manter.
+struct Item {
+    rel: String,
+    dir: bool,
+    tamanho: u64,
+    criado: u64,
+    modificado: u64,
+    atributos: u32,
+}
+
+/// O que existe dentro da origem, em ordem de caminho.
+fn listar(raiz: &str) -> Result<Vec<Item>, Skip> {
     use std::os::windows::fs::MetadataExt;
     let mut out = Vec::new();
     let mut pilha = vec![String::new()];
@@ -494,19 +504,69 @@ fn listar(raiz: &str) -> Result<Vec<(String, bool, u64, u64)>, Skip> {
                 return Err(Skip::Cloud);
             }
             let dir = a & FILE_ATTRIBUTE_DIRECTORY != 0;
-            out.push((
-                r.clone(),
+            out.push(Item {
+                rel: r.clone(),
                 dir,
-                if dir { 0 } else { m.len() },
-                m.last_write_time(),
-            ));
+                tamanho: if dir { 0 } else { m.len() },
+                criado: m.creation_time(),
+                modificado: m.last_write_time(),
+                atributos: a,
+            });
             if dir {
                 pilha.push(r);
             }
         }
     }
-    out.sort_by(|a, b| a.0.cmp(&b.0));
+    out.sort_by(|a, b| a.rel.cmp(&b.rel));
     Ok(out)
+}
+
+/// Dá a `path` (criado por esta cópia) as datas e os atributos da origem:
+/// somente leitura, oculto, sistema, arquivamento e fora da indexação.
+fn manter_datas(path: &str, criado: u64, modificado: u64, atributos: u32) -> Result<(), Skip> {
+    use windows_sys::Win32::Storage::FileSystem::{
+        FileBasicInfo, SetFileInformationByHandle, FILE_ATTRIBUTE_ARCHIVE, FILE_ATTRIBUTE_HIDDEN,
+        FILE_ATTRIBUTE_NORMAL, FILE_ATTRIBUTE_NOT_CONTENT_INDEXED, FILE_ATTRIBUTE_READONLY,
+        FILE_ATTRIBUTE_SYSTEM, FILE_BASIC_INFO, FILE_WRITE_ATTRIBUTES,
+    };
+    let manter = atributos
+        & (FILE_ATTRIBUTE_READONLY
+            | FILE_ATTRIBUTE_HIDDEN
+            | FILE_ATTRIBUTE_SYSTEM
+            | FILE_ATTRIBUTE_ARCHIVE
+            | FILE_ATTRIBUTE_NOT_CONTENT_INDEXED);
+    let falha = |e: std::io::Error| Skip::Failed(format!("datas e atributos de {path}: {e}"));
+    let h = open(
+        path,
+        FILE_WRITE_ATTRIBUTES,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+    )
+    .map_err(|e| falha(std::io::Error::from_raw_os_error(e as i32)))?;
+    // Zero nas outras datas quer dizer "não mexer".
+    let i = FILE_BASIC_INFO {
+        CreationTime: criado as i64,
+        LastAccessTime: 0,
+        LastWriteTime: modificado as i64,
+        ChangeTime: 0,
+        FileAttributes: if manter == 0 {
+            FILE_ATTRIBUTE_NORMAL
+        } else {
+            manter
+        },
+    };
+    // SAFETY: alça válida; estrutura do tamanho informado.
+    let ok = unsafe {
+        SetFileInformationByHandle(
+            h.0,
+            FileBasicInfo,
+            (&i as *const FILE_BASIC_INFO).cast(),
+            std::mem::size_of::<FILE_BASIC_INFO>() as u32,
+        )
+    };
+    if ok == 0 {
+        return Err(falha(std::io::Error::last_os_error()));
+    }
+    Ok(())
 }
 
 fn criar_pasta(path: &str) -> Result<(), Skip> {
@@ -525,12 +585,16 @@ fn criar_pasta(path: &str) -> Result<(), Skip> {
 /// Desfaz o que a cópia criou, do mais fundo para o mais raso. Falso se algo
 /// não pôde ser apagado (a unidade foi desconectada, por exemplo).
 fn desfazer(criados: &[(String, bool)]) -> bool {
-    use windows_sys::Win32::Storage::FileSystem::{DeleteFileW, RemoveDirectoryW};
+    use windows_sys::Win32::Storage::FileSystem::{
+        DeleteFileW, RemoveDirectoryW, SetFileAttributesW, FILE_ATTRIBUTE_NORMAL,
+    };
     let mut tudo = true;
     for (p, dir) in criados.iter().rev() {
         let w = wide(&format!(r"\\?\{p}"));
         // SAFETY: caminhos que esta cópia criou, terminados em zero.
         tudo &= unsafe {
+            // O Windows não apaga o que já ficou somente leitura.
+            SetFileAttributesW(w.as_ptr(), FILE_ATTRIBUTE_NORMAL);
             if *dir {
                 RemoveDirectoryW(w.as_ptr())
             } else {
@@ -811,7 +875,7 @@ pub fn copy_verified(
         return Err(Skip::Changed("é outra pasta com o mesmo nome".into()));
     }
     let itens = listar(src)?;
-    let total: u64 = itens.iter().map(|x| x.2).sum();
+    let total: u64 = itens.iter().map(|x| x.tamanho).sum();
     p.total.store(total, Ordering::Relaxed);
 
     // 2. O destino: não existe, pasta-mãe sem desvio, NTFS, espaço com folga.
@@ -872,7 +936,7 @@ pub fn copy_verified(
         }
         let mut buf = vec![0u8; BLOCO + SETOR];
         let mut arquivos = 0u64;
-        for (rel, dir, _, _) in &itens {
+        for Item { rel, dir, .. } in &itens {
             let de = format!("{src}\\{rel}");
             let para = format!("{dest}\\{rel}");
             if *dir {
@@ -899,12 +963,28 @@ pub fn copy_verified(
                 "arquivos foram criados ou apagados na origem durante a cópia".into(),
             ));
         }
-        let diferente = |a: &(String, bool, u64, u64), b: &(String, bool, u64, u64)| {
-            a.0 != b.0 || a.1 != b.1 || (!a.1 && (a.2 != b.2 || a.3 != b.3))
+        let diferente = |a: &Item, b: &Item| {
+            a.rel != b.rel
+                || a.dir != b.dir
+                || (!a.dir && (a.tamanho != b.tamanho || a.modificado != b.modificado))
         };
         if let Some((a, _)) = depois.iter().zip(&itens).find(|(a, b)| diferente(a, b)) {
-            return Err(Skip::Changed(format!("{} mudou durante a cópia", a.0)));
+            return Err(Skip::Changed(format!("{} mudou durante a cópia", a.rel)));
         }
+        // 5. Datas e atributos, por último: criar um arquivo muda a data da pasta.
+        for x in &itens {
+            let para = format!("{dest}\\{}", x.rel);
+            manter_datas(&para, x.criado, x.modificado, x.atributos)?;
+        }
+        let t = |a: windows_sys::Win32::Foundation::FILETIME| {
+            (a.dwHighDateTime as u64) << 32 | a.dwLowDateTime as u64
+        };
+        manter_datas(
+            dest,
+            t(i.ftCreationTime),
+            t(i.ftLastWriteTime),
+            i.dwFileAttributes,
+        )?;
         Ok(Copied {
             files: arquivos,
             bytes: total,

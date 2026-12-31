@@ -5,8 +5,8 @@ if (-not $env:CI) { throw "este roteiro é só para o CI" }
 $inst = (Get-ChildItem target\release\bundle\nsis\*.exe | Select-Object -First 1).FullName
 $nome = "Intelligent Disk Analyzer"
 
-function Instalar([string[]]$argumentos) {
-  $p = Start-Process $inst -ArgumentList $argumentos -PassThru
+function Instalar([string[]]$argumentos, $exe = $inst) {
+  $p = Start-Process $exe -ArgumentList $argumentos -PassThru
   if (-not $p.WaitForExit(300000)) { $p.Kill(); throw "o instalador travou: $argumentos" }
   if ($p.ExitCode -ne 0) { throw "o instalador saiu com $($p.ExitCode): $argumentos" }
 }
@@ -20,13 +20,22 @@ function Conferir($pasta, [switch]$recusa) {
 }
 
 function Completa($pasta) {
-  foreach ($f in "ida-app.exe", "ida-broker.exe", "data", "LICENCAS-TERCEIROS.txt") {
+  foreach ($f in "ida-app.exe", "ida-broker.exe", "contas", "LICENCAS-TERCEIROS.txt") {
     if (-not (Test-Path "$pasta\$f")) { throw "faltou $f em $pasta" }
   }
 }
 
 # Compila o teste antes, para o tempo dele não se misturar com o do instalador.
 cargo test -q -p ida-broker --lib --no-run
+$teste = cargo test -p ida-store --test conta --no-run --message-format=json 2>$null |
+  ForEach-Object { try { $_ | ConvertFrom-Json } catch {} } |
+  Where-Object { $_.executable -and $_.target.name -eq "conta" } | Select-Object -Last 1 -ExpandProperty executable
+if (-not $teste) { throw "o teste das contas não compilou" }
+
+# A 0.1.0-beta.1 publicada, para testar a atualização a partir dela.
+$beta1 = "$env:RUNNER_TEMP\beta1.exe"
+Invoke-WebRequest "https://github.com/AntonioHKZ/intelligent-disk-analyzer/releases/download/v0.1.0-beta.1/IDA-0.1.0-beta.1-instalador.exe" -OutFile $beta1
+if ((Get-FileHash $beta1).Hash -ne "7f2ffd8c9ffbbe7f40cb7baa2e6bc94c239f86bf3993abbddae6ac23859f754f") { throw "a beta.1 baixada não é a publicada" }
 
 # 1. Pasta sugerida: unidade fixa NTFS que não é a do Windows.
 $outra = Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" |
@@ -50,13 +59,13 @@ if ($ruins) { $ruins | Format-List; throw "a pasta do programa ficou gravável" 
 # Atualização (a linha de comando de ida_exec::start_installer, sem o /R): fica na
 # mesma pasta, com os dados, mesmo havendo outra unidade para sugerir.
 function Atualizar($pasta) {
-  Set-Content "$pasta\data\marca.txt" "meu"
-  $acl = (Get-Acl $pasta).Sddl, (Get-Acl "$pasta\data").Sddl
+  Set-Content "$pasta\contas\marca.txt" "meu"
+  $acl = (Get-Acl $pasta).Sddl, (Get-Acl "$pasta\contas").Sddl
   Remove-Item "$pasta\LICENCAS-TERCEIROS.txt"
   Instalar "/P", "/UPDATE"
   Completa $pasta
-  if (-not (Test-Path "$pasta\data\marca.txt")) { throw "a atualização apagou os dados" }
-  if (Compare-Object $acl ((Get-Acl $pasta).Sddl, (Get-Acl "$pasta\data").Sddl)) { throw "a atualização mudou as permissões" }
+  if (-not (Test-Path "$pasta\contas\marca.txt")) { throw "a atualização apagou os dados" }
+  if (Compare-Object $acl ((Get-Acl $pasta).Sddl, (Get-Acl "$pasta\contas").Sddl)) { throw "a atualização mudou as permissões" }
 }
 Atualizar $esperada
 $pf = "$env:ProgramFiles\$nome"
@@ -89,6 +98,46 @@ Completa "V:\$nome"
 Conferir "V:\$nome"
 Write-Host "2. permissões do ADR 0004, e o auxiliar confia na instalação"
 
+# 2b. Da 0.1.0-beta.1 para esta: os dados antigos ficam onde estão, para o
+# programa os passar para a conta do dono, e a pasta das contas aparece.
+Instalar @("/S", "/D=C:\IDA-beta1") $beta1
+Set-Content "C:\IDA-beta1\data\nota.txt" "meu"
+Instalar "/P", "/UPDATE"
+Completa "C:\IDA-beta1"
+if ((Get-Content "C:\IDA-beta1\data\nota.txt") -ne "meu") { throw "a atualização mexeu nos dados da beta.1" }
+Write-Host "2b. atualizar da 0.1.0-beta.1 mantém os dados"
+
+# 2c. Duas contas do Windows no mesmo programa: cada uma grava na sua pasta, e a
+# segunda, sem administrador, não lê nem altera a da primeira.
+$contas = "V:\$nome\contas"
+$env:IDA_CONTAS = $contas
+Remove-Item Env:IDA_VIZINHA -ErrorAction Ignore
+$saida = & $teste installed_accounts_are_separate --ignored --nocapture
+$saida
+if ($LASTEXITCODE -ne 0) { throw "a primeira conta não conseguiu usar a pasta dela" }
+$primeira = ($saida | Select-String "CONTA=(.+)$").Matches[0].Groups[1].Value.Trim()
+$senha = ConvertTo-SecureString "$([guid]::NewGuid())aA1!" -AsPlainText -Force
+New-LocalUser "ida-vizinha" -Password $senha | Out-Null
+Add-LocalGroupMember -SID "S-1-5-32-545" -Member "ida-vizinha"
+$pub = "C:\Users\Public\ida-contas"
+New-Item -ItemType Directory $pub | Out-Null
+icacls $pub /grant "*S-1-5-32-545:(OI)(CI)M" | Out-Null
+Copy-Item $teste "$pub\conta.exe"
+@"
+@echo off
+set IDA_CONTAS=$contas
+set IDA_VIZINHA=$primeira
+"$pub\conta.exe" installed_accounts_are_separate --ignored --nocapture > "$pub\saida.txt" 2>&1
+echo CODIGO=%ERRORLEVEL% >> "$pub\saida.txt"
+"@ | Set-Content "$pub\rodar.cmd" -Encoding ascii
+$cred = New-Object System.Management.Automation.PSCredential("ida-vizinha", $senha)
+$p = Start-Process cmd.exe -ArgumentList "/d", "/c", "$pub\rodar.cmd" -Credential $cred -WorkingDirectory $pub -PassThru
+if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "a segunda conta travou" }
+$saida = Get-Content "$pub\saida.txt"
+$saida
+if (-not ($saida -match "VIZINHA FECHADA") -or -not ($saida -match "CODIGO=0")) { throw "as contas não estão separadas" }
+Write-Host "2c. cada conta do Windows tem a sua pasta, fechada para as outras"
+
 # 3. Pasta de outra coisa: o programa vai para uma subpasta e não tranca a dela.
 New-Item -ItemType Directory C:\IDA-ocupada | Out-Null
 Set-Content C:\IDA-ocupada\importante.txt "meu"
@@ -98,10 +147,10 @@ Completa "C:\IDA-ocupada\$nome"
 if ((Get-Acl C:\IDA-ocupada).Sddl -ne $antes) { throw "mexeu nas permissões de uma pasta que não é dele" }
 Write-Host "3. pasta ocupada fica como estava"
 
-# 4. data\ plantada como junção: as permissões do alvo não podem mudar.
+# 4. contas\ plantada como junção: as permissões do alvo não podem mudar.
 New-Item -ItemType Directory C:\IDA-alvo, C:\IDA-plantada | Out-Null
 Set-Content C:\IDA-alvo\segredo.txt "x"
-New-Item -ItemType Junction C:\IDA-plantada\data -Target C:\IDA-alvo | Out-Null
+New-Item -ItemType Junction C:\IDA-plantada\contas -Target C:\IDA-alvo | Out-Null
 $antes = (Get-Acl C:\IDA-alvo).Sddl, (Get-Acl C:\IDA-alvo\segredo.txt).Sddl
 Instalar "/S", "/D=C:\IDA-plantada"
 $depois = (Get-Acl C:\IDA-alvo).Sddl, (Get-Acl C:\IDA-alvo\segredo.txt).Sddl
@@ -124,12 +173,12 @@ Conferir "X:\IDA" -recusa
 Write-Host "6. exFAT: instala, sem recursos de administrador"
 
 # 7. Desinstalar em silêncio: o programa sai, os dados e o alvo da junção ficam.
-Set-Content C:\IDA-dll\data\historico.txt "meu"
+Set-Content C:\IDA-dll\contas\historico.txt "meu"
 foreach ($d in "C:\IDA-dll", "C:\IDA-plantada") {
   $p = Start-Process "$d\uninstall.exe" -ArgumentList "/S", "_?=$d" -PassThru
   if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "a desinstalação travou" }
   if (Test-Path "$d\ida-app.exe") { throw "o programa continua em $d" }
 }
-if (-not (Test-Path C:\IDA-dll\data\historico.txt)) { throw "a desinstalação apagou os dados sem perguntar" }
+if (-not (Test-Path C:\IDA-dll\contas\historico.txt)) { throw "a desinstalação apagou os dados sem perguntar" }
 if (-not (Test-Path C:\IDA-alvo\segredo.txt)) { throw "a desinstalação entrou na junção" }
 Write-Host "7. desinstalar mantém os dados"

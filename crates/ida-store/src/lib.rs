@@ -10,10 +10,13 @@ use std::io;
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+mod conta;
 mod guarded;
 pub mod history;
 pub mod notes;
 pub mod snapshot;
+
+pub use conta::migrate;
 
 /// Motivo de recusa de um caminho.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -31,6 +34,8 @@ pub enum Refusal {
     TrailingDotOrSpace,
     /// Um componente existente é junção ou link: a escrita poderia sair da pasta.
     ReparsePoint,
+    /// A pasta desta conta foi criada por outra conta.
+    Owner,
 }
 
 impl fmt::Display for Refusal {
@@ -43,6 +48,7 @@ impl fmt::Display for Refusal {
             Refusal::ReservedName => "nome reservado do Windows",
             Refusal::TrailingDotOrSpace => "nome terminado em ponto ou espaço",
             Refusal::ReparsePoint => "ponto de reanálise no caminho",
+            Refusal::Owner => "a pasta pertence a outra conta do Windows",
         })
     }
 }

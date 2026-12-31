@@ -2849,6 +2849,27 @@ async fn regras_procurar(app: tauri::AppHandle) -> Result<RegrasEstado, String> 
         .map_err(|e| e.to_string())?
 }
 
+/// Aviso do próprio Windows, para quando ainda não há janela onde mostrar.
+fn avisar(texto: &str) {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
+        let w = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+        let (t, titulo) = (w(texto), w("Intelligent Disk Analyzer"));
+        // SAFETY: textos terminados em zero, vivos durante a chamada.
+        unsafe {
+            MessageBoxW(
+                std::ptr::null_mut(),
+                t.as_ptr(),
+                titulo.as_ptr(),
+                MB_OK | MB_ICONERROR,
+            )
+        };
+    }
+    #[cfg(not(windows))]
+    eprintln!("{texto}");
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(Estado(Mutex::new(Session::new())))
@@ -2907,11 +2928,26 @@ fn main() {
             regras_procurar
         ])
         .setup(|app| {
-            // Pasta de dados ao lado do executável (ADR 0004); o WebView2 grava
-            // nela, não em %LocalAppData%.
+            // Pasta de dados ao lado do executável, uma por conta do Windows
+            // (ADR 0004); o WebView2 grava nela, não em %LocalAppData%.
             let exe = std::env::current_exe()?;
-            let base = exe.parent().ok_or("executável sem pasta")?.join("data");
-            let dados = DataDir::open(&base)?;
+            let programa = exe.parent().ok_or("executável sem pasta")?;
+            let base = programa.join("contas");
+            let dados = match DataDir::open_for_account(&base) {
+                Ok(d) => d,
+                Err(e) => {
+                    avisar(&format!(
+                        "O programa não conseguiu abrir a pasta de dados desta conta do Windows.\n\n{}\n{e}\n\nInstalar de novo pelo instalador costuma resolver; os dados ficam.",
+                        base.display()
+                    ));
+                    std::process::exit(1);
+                }
+            };
+            // Dados da 0.1.0-beta.1, que ficavam em `data\`. Elevado, o programa
+            // poderia pegar os de outra conta: espera a próxima abertura normal.
+            if !ida_exec::is_elevated() {
+                let _ = ida_store::migrate(&programa.join("data"), &dados);
+            }
             let webview = dados.root().join("webview");
             let ajustes = pacotes::load_settings(&dados);
             app.manage(Dados {

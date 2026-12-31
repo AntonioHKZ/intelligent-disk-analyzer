@@ -55,6 +55,7 @@ FunctionEnd
     ${If} $1 = 1
     ${AndIfNot} ${FileExists} "$INSTDIR\ida-app.exe"
     ${AndIfNot} ${FileExists} "$INSTDIR\data\*.*"
+    ${AndIfNot} ${FileExists} "$INSTDIR\contas\*.*"
       StrCpy $2 1
     ${EndIf}
   ${EndIf}
@@ -69,7 +70,7 @@ FunctionEnd
   ; executam. Sem isso, qualquer programa do usuário poderia trocar o
   ; ida-broker.exe e ganhar administrador no próximo UAC. Dono e permissões
   ; antigos saem primeiro (a pasta podia já existir, criada pelo usuário).
-  ; Nada de /T: data\ é do usuário e pode conter junções.
+  ; Nada de /T: contas\ é dos usuários e pode conter junções.
   !insertmacro IDA_ICACLS '"$INSTDIR" /setowner *S-1-5-32-544'
   !insertmacro IDA_ICACLS '"$INSTDIR" /reset'
   !insertmacro IDA_ICACLS '"$INSTDIR" /inheritance:r /grant:r *S-1-5-32-544:(OI)(CI)F *S-1-5-18:(OI)(CI)F *S-1-5-32-545:(OI)(CI)RX'
@@ -77,14 +78,16 @@ FunctionEnd
   !insertmacro IDA_ICACLS '"$INSTDIR\ida-app.exe" /reset'
   !insertmacro IDA_ICACLS '"$INSTDIR\ida-broker.exe" /setowner *S-1-5-32-544'
   !insertmacro IDA_ICACLS '"$INSTDIR\ida-broker.exe" /reset'
-  ; Os dados: data\, gravável só pelo usuário que instalou. Só quando ela não
-  ; existe: com a pasta de cima já trancada, ninguém planta uma junção no lugar
-  ; para o instalador abrir as permissões de outra pasta.
-  System::Call 'kernel32::GetFileAttributes(t "$INSTDIR\data") i .r1'
+  ; Os dados: contas\, onde cada conta do Windows só pode criar a própria
+  ; pasta (o programa a cria fechada para as outras). Só quando ela não existe:
+  ; com a pasta de cima já trancada, ninguém planta uma junção no lugar para o
+  ; instalador abrir as permissões de outra pasta. A data\ da 0.1.0-beta.1 fica
+  ; como está: o programa passa os dados dela para a conta do dono.
+  System::Call 'kernel32::GetFileAttributes(t "$INSTDIR\contas") i .r1'
   ${If} $1 = -1
-    CreateDirectory "$INSTDIR\data"
-    ReadEnvStr $0 USERNAME
-    !insertmacro IDA_ICACLS '"$INSTDIR\data" /grant:r "$0":(OI)(CI)F'
+    CreateDirectory "$INSTDIR\contas"
+    !insertmacro IDA_ICACLS '"$INSTDIR\contas" /setowner *S-1-5-32-544'
+    !insertmacro IDA_ICACLS '"$INSTDIR\contas" /inheritance:r /grant:r *S-1-5-32-544:(OI)(CI)F *S-1-5-18:(OI)(CI)F *S-1-5-32-545:(RD,X,RA,REA,RC,S,AD)'
   ${EndIf}
 !macroend
 
@@ -92,7 +95,9 @@ FunctionEnd
   ; Os dados ficam, a não ser que o usuário peça (padrão: manter). Numa
   ; atualização, nem pergunta. `rd` apaga junções sem entrar nelas.
   ${If} $UpdateMode <> 1
-    MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Apagar também os seus dados (análises, histórico e ajustes)?$\r$\n$\r$\n$INSTDIR\data" /SD IDNO IDNO ida_manter
+    MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Apagar também os dados (análises, histórico e ajustes) de todas as contas deste computador?$\r$\n$\r$\n$INSTDIR\contas" /SD IDNO IDNO ida_manter
+      nsExec::ExecToLog '"$SYSDIR\cmd.exe" /d /c rd /s /q "$INSTDIR\contas"'
+      Pop $1
       nsExec::ExecToLog '"$SYSDIR\cmd.exe" /d /c rd /s /q "$INSTDIR\data"'
       Pop $1
     ida_manter:

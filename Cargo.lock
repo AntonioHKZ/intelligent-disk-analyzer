@@ -1557,6 +1557,7 @@ dependencies = [
  "serde",
  "tauri",
  "tauri-build",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -1658,6 +1659,7 @@ name = "ida-store"
 version = "0.1.0-beta.1"
 dependencies = [
  "ida-index",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
