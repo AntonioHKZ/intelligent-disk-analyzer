@@ -35,7 +35,7 @@ fuzzing; revisão de segurança independente; modo análise continua padrão.
   (no CI e com `IDA_TESTE_LIXEIRA=1`): arquivo e pasta vão para a Lixeira; alterado, trocado, em uso, inexistente e
   pasta trocada por junção ficam onde estão. No app: "Permitir mover para a Lixeira" (desligado por padrão),
   execução só a partir de uma simulação de menos de 10 minutos com o mesmo plano, confirmação em dois passos,
-  resultado de cada item e histórico em `data\operacoes\historico`.
+  resultado de cada item e histórico em `contas\<SID>\operacoes\historico`.
 
 ### E3 — Limpezas oficiais do Windows ✅ em parte (13/12/2026)
 - **Feito:** esvaziar a Lixeira de uma unidade (`SHEmptyRecycleBinW`, com confirmação própria e o espaço

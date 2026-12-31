@@ -31,6 +31,10 @@ D:\Intelligent Disk Analyzer\
 - Os dados (snapshots, histórico, logs, regras baixadas, cache do WebView2) ficam em `data\`, com local configurável. O WebView2 é apontado para `data\webview` (`data_directory` no Tauri), para não gravar em `C:`.
 - O que ainda vai para `C:` é só o que o Windows exige: entrada em "Aplicativos instalados" (Registro, gravada pelo instalador), atalho no Menu Iniciar e, se faltar, o WebView2 Runtime. Isso é listado na tela "Sobre".
 - O núcleo detecta a remoção da unidade do app (evento de dispositivo) e encerra de forma limpa, sem corromper o snapshot em andamento (gravação atômica: arquivo temporário + troca).
+- **Uma pasta de dados por conta (31/12/2026).** `data\` única só servia a quem instalou, e as outras contas liam as
+  análises. Agora os dados ficam em `contas\<SID>\`. Em `contas\`, Usuários só podem listar e criar pastas; o programa cria
+  a da conta já fechada (a própria conta, Administradores e SYSTEM) e recusa uma que seja junção ou tenha sido criada por
+  outra conta. A antiga é passada para a conta do dono na primeira abertura sem administrador.
 - Regra embutida de **autoproteção**: as pastas `app\` e `data\` aparecem como "Intelligent Disk Analyzer" e nunca são sugeridas para limpeza ou movimentação.
 - Regras baixadas ficam em `data\` (gravável pelo usuário); por isso **a assinatura é verificada a cada carregamento**, não só no download (ADR 0005).
 

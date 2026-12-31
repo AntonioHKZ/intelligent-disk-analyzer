@@ -23,9 +23,11 @@ instalada começa sem análises: os dados da cópia compilada ficam em `target\r
 - [ ] Sobre → "Procurar versão nova": diz "em dia".
 - [ ] Desligar "Procurar versão nova do programa uma vez por dia", fechar e abrir: continua desligado.
 - [ ] Rodar o mesmo instalador de novo por cima: mesma pasta sugerida, e as análises continuam lá.
+- [ ] Vindo da 0.1.0-beta.1: depois de atualizar, as análises e notas continuam, e a pasta `data` some.
+- [ ] (Se houver outra conta no computador) o programa abre nela, começa vazio e não mostra as suas análises.
 
 **Desinstalar** (Configurações → Aplicativos instalados)
-- [ ] Pergunta se apaga os dados. Com "Não", sobra só a pasta `data`.
+- [ ] Pergunta se apaga os dados. Com "Não", sobra só a pasta `contas`.
 
 **Textos:** [guia](guia.md) e [privacidade](privacidade.md): algo confuso ou que não bate com o app?
 

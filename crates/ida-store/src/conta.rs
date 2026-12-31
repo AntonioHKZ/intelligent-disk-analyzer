@@ -5,7 +5,9 @@
 
 use std::path::Path;
 
-use crate::{guarded, is_reparse, validate, DataDir, Refusal, StoreError};
+#[cfg(windows)]
+use crate::Refusal;
+use crate::{guarded, is_reparse, validate, DataDir, StoreError};
 
 impl DataDir {
     /// Abre (criando, se preciso) a pasta da conta atual dentro de `root`.

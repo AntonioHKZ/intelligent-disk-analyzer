@@ -67,7 +67,7 @@ cargo build --release -p ida-app -p ida-broker
 .\target\release\ida-app.exe
 ```
 A pasta de dados do app (incluindo a do WebView2, o histórico de uso, as anotações e as 2 últimas análises de cada
-unidade, para reabrir sem reler o disco) fica em `data\`, ao lado do executável.
+unidade, para reabrir sem reler o disco) fica em `contas\<SID>\`, ao lado do executável: uma por conta do Windows.
 A análise padrão usa o backend `win-api` (sem administrador). A **análise rápida (MFT)**, em unidades NTFS,
 funciona com o app aberto como administrador; sem isso, ela só pede a elevação pelo `ida-broker` quando o app
 está numa pasta que só administradores alteram (instalação da Fase 7), e fica desabilitada fora dela.

@@ -29,8 +29,8 @@
   `…/releases/download/regras/manifesto.json` e, se houver versão nova, o pacote. Download pelo WinHTTP do
   Windows (sem dependência nova): só `https://`, TLS 1.2 ou 1.3, certificado conferido, redirecionamento de
   HTTPS para HTTP recusado, cookies desligados, limite de tamanho. Fora do Windows não há busca.
-- **Guarda:** `data\regras\regras-<v>.toml` + `regras-<v>.assinatura`; ficam as 3 versões mais novas.
-  Ajustes em `data\regras\ajustes.txt` (atualizar, versão fixada, última busca e último erro).
+- **Guarda:** `contas\<SID>\regras\regras-<v>.toml` + `regras-<v>.assinatura`; ficam as 3 versões mais novas.
+  Ajustes em `contas\<SID>\regras\ajustes.txt` (atualizar, versão fixada, última busca e último erro).
 - **Qual vale:** a versão fixada pelo usuário, se conferir; senão a de número mais alto entre a embutida e as
   guardadas que conferem. Um arquivo alterado na pasta de dados deixa de valer na próxima leitura e o app
   volta para a anterior ou para a embutida.

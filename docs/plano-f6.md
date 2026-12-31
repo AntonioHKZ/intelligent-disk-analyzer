@@ -29,6 +29,10 @@ Cópia feita pelo app só onde nada se perde, e sempre verificada antes de a ori
   jogos sem launcher e de launchers que localizam pasta, destino `X:\Jogos\<pasta>`, confirmação, progresso,
   cancelar e histórico. Testes reais com destino em outra unidade (no CI, `D:`).
 
+- **Datas e atributos (31/12/2026):** a cópia mantém as datas de criação e modificação e os atributos (somente leitura,
+  oculto, sistema, arquivamento) dos arquivos e das pastas. **Não** copia fluxos alternativos (ADS), permissões nem
+  compressão; a origem continua na Lixeira.
+
 ### E4 — Ataques e medição (em parte, 13/12/2026)
 - Destino que some no meio, disco cheio no meio, origem alterada durante a cópia, junção no destino.
 - **Feito:** origem alterada durante a cópia (a cópia relista a origem no fim; qualquer arquivo novo, apagado

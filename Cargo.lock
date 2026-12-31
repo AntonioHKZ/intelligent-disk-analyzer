@@ -1545,7 +1545,7 @@ dependencies = [
 
 [[package]]
 name = "ida-app"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "ida-classify",
  "ida-core",
@@ -1562,7 +1562,7 @@ dependencies = [
 
 [[package]]
 name = "ida-bench"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "ida-broker",
  "ida-index",
@@ -1573,7 +1573,7 @@ dependencies = [
 
 [[package]]
 name = "ida-broker"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "ida-index",
  "ida-ntfs",
@@ -1583,14 +1583,14 @@ dependencies = [
 
 [[package]]
 name = "ida-classify"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "ida-index",
 ]
 
 [[package]]
 name = "ida-core"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "ida-broker",
  "ida-classify",
@@ -1604,14 +1604,14 @@ dependencies = [
 
 [[package]]
 name = "ida-exec"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "windows-sys 0.59.0",
 ]
 
 [[package]]
 name = "ida-identify"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "ida-classify",
  "ida-index",
@@ -1622,19 +1622,19 @@ dependencies = [
 
 [[package]]
 name = "ida-index"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 
 [[package]]
 name = "ida-ntfs"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 
 [[package]]
 name = "ida-policy"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 
 [[package]]
 name = "ida-rules"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "ed25519-dalek",
  "ida-classify",
@@ -1646,7 +1646,7 @@ dependencies = [
 
 [[package]]
 name = "ida-scan"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "ida-index",
  "ida-ntfs",
@@ -1656,7 +1656,7 @@ dependencies = [
 
 [[package]]
 name = "ida-store"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "ida-index",
  "windows-sys 0.59.0",

@@ -10,9 +10,16 @@
   O conteúdo vira um resumo numérico (SHA-256) e é descartado. Arquivos que estão só na nuvem não são baixados.
 
 ## O que ele guarda, e onde
-Na subpasta `data` da pasta do programa: as 2 últimas análises de cada unidade, o histórico de uso, suas
+Na subpasta `contas` da pasta do programa: as 2 últimas análises de cada unidade, o histórico de uso, suas
 anotações, o histórico de operações, os ajustes e as regras baixadas. Esses arquivos contêm nomes das suas
-pastas e não saem do computador. Para apagar tudo, apague a pasta `data` ou responda "Sim" na desinstalação.
+pastas e não saem do computador.
+
+Cada conta do Windows tem a própria pasta, que as outras contas comuns não conseguem abrir; administradores
+do computador conseguem. Para apagar os seus dados, apague a pasta da sua conta (o caminho está no cartão "Sobre").
+Responder "Sim" na desinstalação apaga os de **todas** as contas.
+
+Na versão 0.1.0-beta.1 os dados ficavam em `data` e as outras contas do computador podiam lê-los. Ao abrir a versão
+nova, o programa os passa para a sua pasta e apaga a antiga.
 
 ## O que vai para a internet
 - **Regras de identificação** (ligado por padrão, dá para desligar no cartão "Regras de identificação"): uma vez

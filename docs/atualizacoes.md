@@ -81,8 +81,8 @@ na leitura, timeouts. Nenhum cabeçalho identificador além do User-Agent com a 
 
 **Anti-rollback.** Só baixa se `manifesto.versao > max(embutido.versao, versões guardadas válidas)`.
 
-**Armazenamento.** `data\regras\regras-<v>.toml` + `regras-<v>.assinatura` (gravação atômica pelo
-`DataDir`, ADR 0010); poda mantém as 3 maiores versões. `data\regras\ajustes.txt` guarda `atualizar`,
+**Armazenamento.** `contas\<SID>\regras\regras-<v>.toml` + `regras-<v>.assinatura` (gravação atômica pelo
+`DataDir`, ADR 0010); poda mantém as 3 maiores versões. `contas\<SID>\regras\ajustes.txt` guarda `atualizar`,
 `fixar`, `ultima` (Unix) e `erro`.
 
 **Seleção a cada carregamento.** `regras::stored` relê e reverifica cada arquivo guardado (assinatura e
@@ -115,7 +115,7 @@ manifesto das regras, o anúncio é assinado inteiro, porque o instalador não �
 da versão, ao lado do anúncio: o anúncio não escolhe endereço nem caminho.
 
 **Versão antiga.** Só vale anúncio maior que a versão em uso e que o já guardado em
-`data\atualizacao\anuncio.json`, conferido de novo a cada leitura. Quem controla a rede ainda pode **esconder** uma
+`contas\<SID>\atualizacao\anuncio.json`, conferido de novo a cada leitura. Quem controla a rede ainda pode **esconder** uma
 versão nova (o programa não tem como saber), mas não pode instalar uma velha.
 
 **Instalação.** `ida_exec::start_installer` abre o arquivo sem permitir escrita nem troca, confere o SHA-256 e, com

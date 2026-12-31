@@ -7,7 +7,7 @@ body:
       value: "**Esta página é pública.** Tire nomes de usuário e de pastas pessoais antes de enviar textos e imagens. Falha de segurança: use a aba Security, não esta página."
   - type: input
     id: versao
-    attributes: { label: Versão, description: "No cartão \"Sobre\", na tela inicial", placeholder: 0.1.0-beta.1 }
+    attributes: { label: Versão, description: "No cartão \"Sobre\", na tela inicial", placeholder: 0.1.0-beta.2 }
     validations: { required: true }
   - type: textarea
     id: passos

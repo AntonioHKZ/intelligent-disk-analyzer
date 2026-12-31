@@ -15,8 +15,8 @@
   - `filhos { no, ordem, inicio, quantidade }` → uma página de itens (a interface nunca recebe a árvore).
   - `trilha { no }` → caminho do nó até a raiz.
   - `treemap { no, largura, altura }` → retângulos já calculados no núcleo (squarified), com limite de quantidade.
-- **Dados:** a pasta de dados (ADR 0004) também recebe os dados do WebView2 (`data\webview`), para não gravar em
-  `%LocalAppData%`. Em desenvolvimento, `data\` fica ao lado do executável.
+- **Dados:** a pasta de dados (ADR 0004) também recebe os dados do WebView2 (`contas\<SID>\webview`), para não gravar em
+  `%LocalAppData%`. Em desenvolvimento, `contas\` fica ao lado do executável.
 - **Desempenho (critério da Fase 2):** fluido com 2 milhões de entradas: lista virtualizada (só a janela visível
   vem do núcleo), treemap limitado aos maiores retângulos visíveis.
 - **Acessibilidade:** a árvore é um `tree`/`treegrid` ARIA, navegável por teclado; nada depende só de cor.

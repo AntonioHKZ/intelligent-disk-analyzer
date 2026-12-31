@@ -34,8 +34,8 @@ assinada, regras publicadas, documentação e beta fechado.
 - **Endurecimento (15/12/2026):** `data\` plantada como junção, DLL plantada ao lado do auxiliar, pasta já
   ocupada, raiz da unidade e programas do Windows chamados pelo caminho completo. `.github/instalador.ps1`
   confere tudo isso, mais exFAT e desinstalação.
-- **Limite conhecido:** `data\` é de quem instalou. Se um usuário comum instala com a senha de **outra** conta,
-  de administrador, os dados ficam dessa conta.
+- **Dados por conta (31/12/2026):** `contas\<SID>\` no lugar de `data\` (ADR 0004). O CI confere com duas contas de
+  verdade e com a atualização a partir da 0.1.0-beta.1 publicada.
 
 ### E3 — Auxiliar com escrita fechada (DISM) ✅ (13/12/2026)
 - Pedido `LimparComponentes` no protocolo do `ida-broker` (ADR 0011), sem caminhos; o núcleo usa o auxiliar
